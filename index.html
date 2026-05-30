@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GÉNESIS EDUCATIVO — Generador de Prompts Profesionales</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0d0d0d;
+    --cream: #faf7f2;
+    --gold: #c8973a;
+    --gold-light: #e8c170;
+    --red: #c0392b;
+    --teal: #1a6b6b;
+    --teal-light: #2a9d8f;
+    --slate: #2c3e50;
+    --mist: #ecf0f1;
+    --shadow: rgba(0,0,0,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--ink);
+    padding: 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .header-texture {
+    position: absolute; inset: 0;
+    background-image: repeating-linear-gradient(
+      45deg,
+      transparent, transparent 20px,
+      rgba(200,151,58,0.06) 20px, rgba(200,151,58,0.06) 21px
+    );
+  }
+
+  .header-inner {
+    position: relative; z-index: 2;
+    display: grid; grid-template-columns: 1fr auto;
+    align-items: center; gap: 2rem;
+    padding: 2.5rem 3rem;
+    border-bottom: 3px solid var(--gold);
+  }
+
+  .brand-mark {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem; letter-spacing: 0.3em;
+    color: var(--gold); text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 900; color: #fff;
+    line-height: 1.1;
+  }
+
+  h1 span { color: var(--gold); }
+
+  .header-sub {
+    font-size: 0.9rem; color: rgba(255,255,255,0.55);
+    margin-top: 0.4rem; font-weight: 300;
+  }
+
+  .badge-stack { display: flex; flex-direction: column; gap: 0.5rem; align-items: flex-end; }
+  .badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem; letter-spacing: 0.2em;
+    padding: 0.3rem 0.8rem; border: 1px solid;
+    text-transform: uppercase;
+  }
+  .badge-gold { color: var(--gold); border-color: var(--gold); }
+  .badge-teal { color: var(--teal-light); border-color: var(--teal-light); }
+
+  /* NAV TABS */
+  .nav-wrap {
+    background: var(--slate);
+    padding: 0 3rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav-wrap::-webkit-scrollbar { display: none; }
+
+  .nav-tabs { display: flex; gap: 0; }
+  .tab-btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.78rem; font-weight: 500;
+    letter-spacing: 0.05em;
+    padding: 1rem 1.4rem;
+    background: none; border: none;
+    color: rgba(255,255,255,0.45);
+    cursor: pointer;
+    transition: all 0.2s;
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+  }
+  .tab-btn:hover { color: rgba(255,255,255,0.8); }
+  .tab-btn.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+  /* MAIN */
+  main { max-width: 1200px; margin: 0 auto; padding: 2.5rem 2rem 4rem; }
+
+  .section { display: none; animation: fadeUp 0.35s ease; }
+  .section.active { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* SECTION TITLE */
+  .sec-head { margin-bottom: 2rem; }
+  .sec-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem; letter-spacing: 0.3em;
+    color: var(--gold); text-transform: uppercase;
+    display: block; margin-bottom: 0.4rem;
+  }
+  .sec-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.9rem; font-weight: 700;
+    color: var(--ink);
+  }
+  .sec-desc { margin-top: 0.5rem; font-size: 0.88rem; color: #555; }
+
+  /* GRID CARDS */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.2rem;
+    margin-bottom: 2rem;
+  }
+
+  .prompt-card {
+    background: #fff;
+    border: 1.5px solid #e0dbd2;
+    border-left: 4px solid var(--gold);
+    padding: 1.4rem 1.5rem;
+    cursor: pointer;
+    transition: all 0.22s;
+    position: relative;
+    overflow: hidden;
+  }
+  .prompt-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0;
+    width: 100%; height: 2px;
+    background: linear-gradient(90deg, var(--gold), transparent);
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 0.3s;
+  }
+  .prompt-card:hover::before { transform: scaleX(1); }
+  .prompt-card:hover {
+    border-color: var(--gold);
+    box-shadow: 0 6px 24px var(--shadow);
+    transform: translateY(-2px);
+  }
+
+  .card-cat {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.55rem; letter-spacing: 0.25em;
+    color: var(--teal); text-transform: uppercase;
+    margin-bottom: 0.4rem;
+  }
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem; font-weight: 700;
+    color: var(--ink); margin-bottom: 0.5rem;
+  }
+  .card-desc { font-size: 0.8rem; color: #666; line-height: 1.5; }
+  .card-arrow {
+    position: absolute; bottom: 1rem; right: 1.2rem;
+    font-size: 1.1rem; color: var(--gold); opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .prompt-card:hover .card-arrow { opacity: 1; }
+
+  /* PROMPT BUILDER */
+  .builder-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-top: 1.5rem;
+  }
+  @media(max-width: 768px) { .builder-wrap { grid-template-columns: 1fr; } }
+
+  .form-col, .output-col { display: flex; flex-direction: column; gap: 1.2rem; }
+
+  .field-group label {
+    display: block;
+    font-size: 0.75rem; font-weight: 600;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--slate); margin-bottom: 0.4rem;
+  }
+  .field-group select,
+  .field-group input,
+  .field-group textarea {
+    width: 100%;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    padding: 0.7rem 1rem;
+    border: 1.5px solid #ddd;
+    background: #fff;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.2s;
+    resize: vertical;
+  }
+  .field-group select:focus,
+  .field-group input:focus,
+  .field-group textarea:focus { border-color: var(--gold); }
+
+  .output-box {
+    background: var(--ink);
+    padding: 1.5rem;
+    min-height: 320px;
+    position: relative;
+    border: 1px solid #333;
+  }
+  .output-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.55rem; letter-spacing: 0.3em;
+    color: var(--gold); text-transform: uppercase;
+    margin-bottom: 1rem; display: block;
+  }
+  #promptOutput {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.83rem; line-height: 1.75;
+    color: #e8e0d0;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  #promptOutput .highlight { color: var(--gold-light); font-weight: 600; }
+
+  .btn-row { display: flex; gap: 0.8rem; flex-wrap: wrap; margin-top: 1rem; }
+
+  .btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem; font-weight: 600;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 0.7rem 1.5rem; border: none;
+    cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: center; gap: 0.4rem;
+  }
+  .btn-primary { background: var(--gold); color: var(--ink); }
+  .btn-primary:hover { background: var(--gold-light); }
+  .btn-secondary { background: transparent; color: var(--gold); border: 1.5px solid var(--gold); }
+  .btn-secondary:hover { background: rgba(200,151,58,0.1); }
+  .btn-teal { background: var(--teal); color: #fff; }
+  .btn-teal:hover { background: var(--teal-light); }
+  .btn-dark { background: var(--slate); color: #fff; }
+  .btn-dark:hover { background: var(--ink); }
+
+  /* CATEGORY PILLS */
+  .pill-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.5rem; }
+  .pill {
+    font-size: 0.72rem; font-weight: 600;
+    padding: 0.3rem 0.9rem;
+    border: 1.5px solid #ddd;
+    background: #fff; color: #555;
+    cursor: pointer; transition: all 0.18s;
+    letter-spacing: 0.03em;
+  }
+  .pill:hover, .pill.active { background: var(--ink); color: var(--gold); border-color: var(--ink); }
+
+  /* FULL PROMPT LIBRARY */
+  .lib-item {
+    border: 1.5px solid #e0dbd2;
+    border-left: 4px solid var(--teal);
+    padding: 1.2rem 1.5rem;
+    margin-bottom: 1rem;
+    background: #fff;
+    transition: all 0.2s;
+  }
+  .lib-item:hover { border-left-color: var(--gold); box-shadow: 0 4px 16px var(--shadow); }
+  .lib-item-head {
+    display: flex; justify-content: space-between; align-items: start;
+    margin-bottom: 0.6rem;
+  }
+  .lib-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem; font-weight: 700; color: var(--ink);
+  }
+  .lib-level {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem; letter-spacing: 0.2em;
+    padding: 0.25rem 0.7rem;
+    background: var(--teal); color: #fff;
+    text-transform: uppercase;
+  }
+  .lib-text { font-size: 0.82rem; color: #555; line-height: 1.6; }
+  .lib-actions { display: flex; gap: 0.6rem; margin-top: 0.8rem; }
+  .lib-btn {
+    font-size: 0.72rem; font-weight: 600; letter-spacing: 0.05em;
+    padding: 0.3rem 0.9rem; border: none; cursor: pointer;
+    text-transform: uppercase; transition: all 0.18s;
+  }
+  .lib-copy { background: var(--gold); color: var(--ink); }
+  .lib-copy:hover { background: var(--gold-light); }
+  .lib-use { background: var(--teal); color: #fff; }
+  .lib-use:hover { background: var(--teal-light); }
+
+  /* ABOUT / GUIDE */
+  .guide-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1.2rem; margin-top: 1.5rem;
+  }
+  .guide-card {
+    padding: 1.5rem; background: #fff;
+    border: 1.5px solid #e0dbd2;
+    border-top: 4px solid var(--gold);
+  }
+  .guide-icon { font-size: 1.8rem; margin-bottom: 0.7rem; }
+  .guide-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem; font-weight: 700;
+    color: var(--ink); margin-bottom: 0.5rem;
+  }
+  .guide-card p { font-size: 0.8rem; color: #555; line-height: 1.6; }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 2rem; right: 2rem;
+    background: var(--ink); color: var(--gold);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem; letter-spacing: 0.1em;
+    padding: 0.8rem 1.5rem;
+    border: 1px solid var(--gold);
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.3s;
+    z-index: 1000;
+  }
+  .toast.show { opacity: 1; }
+
+  /* COUNTER */
+  .stats-row {
+    display: flex; gap: 2rem; flex-wrap: wrap;
+    padding: 1.2rem 2rem;
+    background: var(--ink);
+    border-top: 1px solid #222;
+    margin-bottom: 2rem;
+  }
+  .stat { display: flex; flex-direction: column; }
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem; font-weight: 900; color: var(--gold);
+  }
+  .stat-label { font-size: 0.7rem; color: rgba(255,255,255,0.4); letter-spacing: 0.1em; text-transform: uppercase; }
+
+  /* SEARCH */
+  .search-wrap { position: relative; margin-bottom: 1.5rem; }
+  .search-wrap input {
+    width: 100%; font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem; padding: 0.9rem 1rem 0.9rem 2.8rem;
+    border: 1.5px solid #ddd; background: #fff;
+    color: var(--ink); outline: none;
+  }
+  .search-wrap input:focus { border-color: var(--gold); }
+  .search-icon {
+    position: absolute; left: 1rem; top: 50%;
+    transform: translateY(-50%); color: #aaa; font-size: 0.9rem;
+  }
+
+  footer {
+    background: var(--ink);
+    text-align: center;
+    padding: 1.5rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem; letter-spacing: 0.15em;
+    color: rgba(255,255,255,0.3);
+    border-top: 2px solid var(--gold);
+  }
+  footer span { color: var(--gold); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-texture"></div>
+  <div class="header-inner">
+    <div>
+      <div class="brand-mark">✦ Sistema Profesional de Prompts ✦</div>
+      <h1>GÉNESIS <span>EDUCATIVO</span></h1>
+      <div class="header-sub">Generador completo · Inicial · Primaria · Secundaria · Universidad · Investigación</div>
+    </div>
+    <div class="badge-stack">
+      <div class="badge badge-gold">v 3.0 Pro</div>
+      <div class="badge badge-teal">Humanizado</div>
+      <div class="badge" style="color:rgba(255,255,255,0.6); border-color:rgba(255,255,255,0.25); font-size:0.55rem;">Prof. Jhonny Chipana Choque</div>
+    </div>
+  </div>
+</header>
+
+<div class="stats-row">
+  <div class="stat"><span class="stat-num">48</span><span class="stat-label">Prompts Listos</span></div>
+  <div class="stat"><span class="stat-num">12</span><span class="stat-label">Categorías</span></div>
+  <div class="stat"><span class="stat-num">6</span><span class="stat-label">Niveles Educativos</span></div>
+  <div class="stat"><span class="stat-num">100%</span><span class="stat-label">Anti-IA / Humanizado</span></div>
+</div>
+
+<nav class="nav-wrap">
+  <div class="nav-tabs">
+    <button class="tab-btn active" onclick="showSection('builder')">⚙ Constructor</button>
+    <button class="tab-btn" onclick="showSection('library')">📚 Biblioteca</button>
+    <button class="tab-btn" onclick="showSection('quick')">⚡ Acceso Rápido</button>
+    <button class="tab-btn" onclick="showSection('guide')">📖 Guía de Uso</button>
+  </div>
+</nav>
+
+<main>
+
+<!-- ═══════════ CONSTRUCTOR ═══════════ -->
+<section id="builder" class="section active">
+  <div class="sec-head">
+    <span class="sec-tag">Módulo 01</span>
+    <div class="sec-title">Constructor de Prompts</div>
+    <div class="sec-desc">Configura los parámetros y genera tu prompt profesional al instante.</div>
+  </div>
+
+  <div class="builder-wrap">
+    <div class="form-col">
+
+      <div class="field-group">
+        <label>Tipo de Trabajo</label>
+        <select id="tipoTrabajo">
+          <option value="">— Selecciona —</option>
+          <optgroup label="📝 Trabajos Académicos">
+            <option value="ensayo">Ensayo académico</option>
+            <option value="monografia">Monografía</option>
+            <option value="informe">Informe académico</option>
+            <option value="tesis">Tesis / Investigación científica</option>
+            <option value="resumen">Resumen ejecutivo</option>
+            <option value="abstract">Abstract / Resumen de investigación</option>
+          </optgroup>
+          <optgroup label="📋 Planificación Docente">
+            <option value="planificacion_anual">Planificación anual</option>
+            <option value="planificacion_unidad">Planificación de unidad</option>
+            <option value="planificacion_clase">Plan de clase / sesión</option>
+            <option value="dosier">Dossier didáctico completo</option>
+            <option value="cartilla">Cartilla de aprendizaje</option>
+          </optgroup>
+          <optgroup label="📊 Evaluación">
+            <option value="evaluacion">Evaluación / Examen</option>
+            <option value="rubrica">Rúbrica de evaluación</option>
+            <option value="autoevaluacion">Ficha de autoevaluación</option>
+            <option value="diagnostico">Evaluación diagnóstica</option>
+          </optgroup>
+          <optgroup label="🎨 Recursos Creativos">
+            <option value="poesia">Poesía / Verso</option>
+            <option value="cancion_escolar">Canción escolar</option>
+            <option value="cancion_folklorica">Canción folklórica</option>
+            <option value="cuento">Cuento pedagógico</option>
+            <option value="obra_teatro">Obra de teatro escolar</option>
+          </optgroup>
+          <optgroup label="🖼 Recursos Visuales">
+            <option value="imagen_ilustrada">Prompt imagen ilustrada</option>
+            <option value="imagen_realista">Prompt imagen realista</option>
+            <option value="caricatura">Prompt caricatura educativa</option>
+            <option value="animacion">Prompt imagen animada</option>
+            <option value="video_educativo">Guión video educativo</option>
+            <option value="presentacion">Presentación (diapositivas)</option>
+          </optgroup>
+          <optgroup label="📄 Documentos Institucionales">
+            <option value="rezo">Rezo / Oración escolar</option>
+            <option value="circular">Circular / Comunicado</option>
+            <option value="acta">Acta institucional</option>
+            <option value="proyecto">Proyecto educativo</option>
+          </optgroup>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label>Nivel Educativo</label>
+        <select id="nivelEdu">
+          <option value="">— Selecciona —</option>
+          <option value="inicial_1_2">Inicial (1-2 años)</option>
+          <option value="inicial_3_5">Inicial (3-5 años)</option>
+          <option value="primaria_1_2">Primaria 1ro-2do grado</option>
+          <option value="primaria_3_4">Primaria 3ro-4to grado</option>
+          <option value="primaria_5_6">Primaria 5to-6to grado</option>
+          <option value="secundaria_1_2">Secundaria 1ro-2do año</option>
+          <option value="secundaria_3_5">Secundaria 3ro-5to año</option>
+          <option value="universitario">Universitario (pregrado)</option>
+          <option value="posgrado">Posgrado / Maestría</option>
+          <option value="investigacion">Investigación científica</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label>Área / Materia</label>
+        <select id="areaMateria">
+          <option value="">— Selecciona —</option>
+          <option value="lenguaje">Lenguaje y Comunicación</option>
+          <option value="matematica">Matemática</option>
+          <option value="ciencias_naturales">Ciencias Naturales / Biología</option>
+          <option value="ciencias_sociales">Ciencias Sociales / Historia</option>
+          <option value="fisica">Física</option>
+          <option value="quimica">Química</option>
+          <option value="geografia">Geografía</option>
+          <option value="educacion_fisica">Educación Física</option>
+          <option value="artes">Artes / Educación Artística</option>
+          <option value="musica">Música</option>
+          <option value="religion">Religión / Valores</option>
+          <option value="informatica">Informática / Tecnología</option>
+          <option value="ingles">Inglés / Idiomas</option>
+          <option value="psicologia">Psicología</option>
+          <option value="derecho">Derecho</option>
+          <option value="economia">Economía / Administración</option>
+          <option value="medicina">Medicina / Salud</option>
+          <option value="ingenieria">Ingeniería</option>
+          <option value="educacion_inicial">Educación Inicial (Carrera)</option>
+          <option value="pedagogia">Pedagogía / Ciencias de la Educación</option>
+          <option value="otra">Otra área</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label>Tema específico</label>
+        <input type="text" id="temaEsp" placeholder="Ej: Los animales del Perú, El ciclo del agua, La Revolución Industrial...">
+      </div>
+
+      <div class="field-group">
+        <label>Extensión deseada</label>
+        <select id="extension">
+          <option value="corto">Corto (1-2 páginas)</option>
+          <option value="medio">Mediano (3-5 páginas)</option>
+          <option value="largo">Largo (6-10 páginas)</option>
+          <option value="completo">Completo / Sin límite</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label>Tono del texto</label>
+        <select id="tonoTexto">
+          <option value="pedagogico">Pedagógico / Didáctico</option>
+          <option value="narrativo">Narrativo / Cuentístico</option>
+          <option value="academico">Académico / Formal</option>
+          <option value="cientifico">Científico / Técnico</option>
+          <option value="ludico">Lúdico / Divertido</option>
+          <option value="poetico">Poético / Literario</option>
+          <option value="reflexivo">Reflexivo / Filosófico</option>
+          <option value="humanizado">Humanizado (Anti-IA)</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label>Contexto cultural / local (opcional)</label>
+        <input type="text" id="contexto" placeholder="Ej: Perú, Andes, comunidad rural, cultura quechua...">
+      </div>
+
+      <div class="field-group">
+        <label>Instrucción adicional (opcional)</label>
+        <textarea id="instrAdicional" rows="3" placeholder="Cualquier detalle extra que necesites en el prompt..."></textarea>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="generarPrompt()">⚡ Generar Prompt</button>
+        <button class="btn btn-secondary" onclick="limpiarBuilder()">✕ Limpiar</button>
+      </div>
+    </div>
+
+    <div class="output-col">
+      <div class="output-box">
+        <span class="output-label">▸ Prompt Generado</span>
+        <div id="promptOutput">Configura los campos de la izquierda y presiona "Generar Prompt"...</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-teal" onclick="copiarPrompt()">📋 Copiar Prompt</button>
+        <button class="btn btn-dark" onclick="descargarPrompt()">⬇ Descargar .txt</button>
+        <button class="btn btn-dark" onclick="descargarHTML()">⬇ Descargar .html</button>
+      </div>
+      <div style="font-size:0.75rem; color:#888; line-height:1.6; padding:0.5rem 0;">
+        💡 <strong>Tip:</strong> Copia este prompt y pégalo directamente en Claude, ChatGPT o cualquier IA. Incluye todas las instrucciones de humanización automáticamente.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ BIBLIOTECA ═══════════ -->
+<section id="library" class="section">
+  <div class="sec-head">
+    <span class="sec-tag">Módulo 02</span>
+    <div class="sec-title">Biblioteca de Prompts</div>
+    <div class="sec-desc">48 prompts profesionales listos para usar. Copia, usa o adapta al instante.</div>
+  </div>
+
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="searchLib" placeholder="Buscar prompt... (ej: poesía, evaluación, tesis, inicial...)" oninput="filtrarBiblioteca()">
+  </div>
+
+  <div class="pill-row" id="filterPills">
+    <span class="pill active" onclick="filtrarPill(this,'todos')">Todos</span>
+    <span class="pill" onclick="filtrarPill(this,'inicial')">Inicial</span>
+    <span class="pill" onclick="filtrarPill(this,'primaria')">Primaria</span>
+    <span class="pill" onclick="filtrarPill(this,'secundaria')">Secundaria</span>
+    <span class="pill" onclick="filtrarPill(this,'universidad')">Universidad</span>
+    <span class="pill" onclick="filtrarPill(this,'investigacion')">Investigación</span>
+    <span class="pill" onclick="filtrarPill(this,'creativo')">Creativo</span>
+    <span class="pill" onclick="filtrarPill(this,'planificacion')">Planificación</span>
+    <span class="pill" onclick="filtrarPill(this,'evaluacion')">Evaluación</span>
+    <span class="pill" onclick="filtrarPill(this,'visual')">Visual/Imagen</span>
+  </div>
+
+  <div id="libraryContainer"></div>
+</section>
+
+<!-- ═══════════ ACCESO RÁPIDO ═══════════ -->
+<section id="quick" class="section">
+  <div class="sec-head">
+    <span class="sec-tag">Módulo 03</span>
+    <div class="sec-title">Acceso Rápido</div>
+    <div class="sec-desc">Haz clic en la tarjeta para cargar el prompt en el constructor.</div>
+  </div>
+  <div class="card-grid" id="quickGrid"></div>
+</section>
+
+<!-- ═══════════ GUÍA ═══════════ -->
+<section id="guide" class="section">
+  <div class="sec-head">
+    <span class="sec-tag">Módulo 04</span>
+    <div class="sec-title">Guía de Uso</div>
+    <div class="sec-desc">Aprende a sacar el máximo provecho a cada sección de esta herramienta.</div>
+  </div>
+  <div class="guide-grid">
+    <div class="guide-card">
+      <div class="guide-icon">⚙</div>
+      <h3>Constructor</h3>
+      <p>Selecciona tipo de trabajo, nivel educativo, materia y tema. El sistema genera un prompt completo con todas las instrucciones de humanización, tono y contexto cultural integradas automáticamente.</p>
+    </div>
+    <div class="guide-card">
+      <div class="guide-icon">📚</div>
+      <h3>Biblioteca</h3>
+      <p>48 prompts listos y probados. Usa el buscador o los filtros de categoría para encontrar rápidamente lo que necesitas. Cada uno tiene botón "Copiar" y "Usar en Constructor".</p>
+    </div>
+    <div class="guide-card">
+      <div class="guide-icon">⚡</div>
+      <h3>Acceso Rápido</h3>
+      <p>Tarjetas visuales con los prompts más usados. Haz clic para cargarlo en el constructor y personalizarlo en segundos.</p>
+    </div>
+    <div class="guide-card">
+      <div class="guide-icon">📥</div>
+      <h3>Descargar</h3>
+      <p>Todo prompt generado puede descargarse como .txt o .html listo para imprimir. También puedes descargar toda la herramienta como archivo HTML para uso sin internet.</p>
+    </div>
+    <div class="guide-card">
+      <div class="guide-icon">🎨</div>
+      <h3>Imágenes / Video</h3>
+      <p>Para ilustraciones, caricaturas e imágenes animadas: el sistema genera el prompt exacto para usar en Midjourney, DALL-E, Stable Diffusion o Adobe Firefly. Para videos, genera el guión completo.</p>
+    </div>
+    <div class="guide-card">
+      <div class="guide-icon">✍</div>
+      <h3>Anti-IA / Humanizado</h3>
+      <p>Todos los prompts incluyen instrucciones de variabilidad de frases (burstiness), palabras prohibidas de IA, toque cultural local y preguntas directas al lector para que el texto parezca escrito por una persona real.</p>
+    </div>
+    <div class="guide-card">
+      <div class="guide-icon">🌎</div>
+      <h3>Contexto Cultural</h3>
+      <p>Especifica tu país, región o cultura (Perú, Andes, comunidad rural, etc.) y el prompt lo integrará en ejemplos, personajes y referencias para que el trabajo tenga identidad propia.</p>
+    </div>
+    <div class="guide-card">
+      <div class="guide-icon">📊</div>
+      <h3>Investigación Científica</h3>
+      <p>Para tesis, monografías y papers: el prompt incluye estructura APA/Vancouver, planteamiento del problema, marco teórico, metodología, resultados y conclusiones según el área.</p>
+    </div>
+  </div>
+
+  <div style="margin-top:2rem; padding:1.5rem; background:#fff; border:1.5px solid #e0dbd2; border-left:4px solid var(--gold);">
+    <div style="font-family:'Playfair Display',serif; font-size:1.1rem; font-weight:700; margin-bottom:0.8rem;">Palabras Prohibidas (integradas automáticamente)</div>
+    <p style="font-size:0.82rem; color:#555; line-height:1.7;">
+      Los prompts bloquean automáticamente las frases detectadas como IA: <strong>"en el vasto mundo", "es fundamental", "crucial", "en conclusión", "explorar", "sumergirse", "navegar"</strong>, etc.<br>
+      Se reemplazan con conectores naturales: <em>Para empezar, fíjense bien, lo que importa es, imagínense, entonces, ¿sabías que...?</em>
+    </p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <span>GÉNESIS EDUCATIVO</span> · Sistema de Prompts Profesionales · Humanizado & Anti-IA · Descarga libre
+  <br><br>
+  <span style="color:var(--gold-light); font-size:0.65rem; letter-spacing:0.2em;">✦ CREADO POR: Prof. Jhonny Chipana Choque ✦</span>
+</footer>
+
+<div class="toast" id="toast">✓ Copiado al portapapeles</div>
+
+<script>
+// ═══════════════════════════════════════════════
+// DATOS: BIBLIOTECA DE PROMPTS
+// ═══════════════════════════════════════════════
+const PROMPTS = [
+  // INICIAL
+  {id:1, nombre:"Canción para Inicial (3-5 años)", nivel:"inicial", cats:["inicial","creativo"],
+   desc:"Genera canciones didácticas cortas, con onomatopeyas y movimiento para niños de preescolar.",
+   texto:`Eres un docente de educación inicial con 20 años de experiencia. Crea una canción educativa para niños de 3 a 5 años sobre el tema: [TEMA].
+
+REGLAS OBLIGATORIAS:
+- Frases muy cortas (máximo 5 palabras por verso)
+- Usa onomatopeyas: ¡pum!, ¡splash!, ¡toc toc!, ¡yuju!
+- Incluye movimientos corporales entre estrofas (Ej: "Ahora saltamos tres veces...")
+- Lenguaje cariñoso: "amiguitos", "pequeños exploradores"
+- Rima simple y musical, fácil de recordar
+- Máximo 3 estrofas + coro
+- Temática ligada a la vida cotidiana del niño
+- Termina con una pregunta o acción para los niños
+
+PROHIBIDO USAR: "es fundamental", "en conclusión", "crucial", "explorar profundamente"
+TONO: Alegre, cálido, como si hablaras directamente con los niños
+CONTEXTO CULTURAL: [PAÍS/REGIÓN si aplica]
+
+Entrega primero la letra, luego una nota para el docente con sugerencias de gestos.`},
+
+  {id:2, nombre:"Dossier Inicial (3-5 años)", nivel:"inicial", cats:["inicial","planificacion"],
+   desc:"Dossier completo con unidades didácticas, recursos y evaluaciones para educación inicial.",
+   texto:`Eres una especialista en educación inicial con dominio del enfoque por competencias. Elabora un dossier didáctico completo para niños de [EDAD] años sobre: [TEMA].
+
+ESTRUCTURA DEL DOSSIER:
+1. Portada y presentación (breve, cálida, motivadora)
+2. Fundamentación pedagógica (máximo 1 página, lenguaje claro)
+3. Competencias y capacidades (según currículo nacional)
+4. Secuencia de actividades (mínimo 5 actividades graduadas)
+   - Nombre de la actividad
+   - Materiales necesarios (accesibles, bajo costo)
+   - Paso a paso en lenguaje simple
+   - Tiempo estimado
+5. Recursos gráficos sugeridos (describe imágenes que el docente puede buscar)
+6. Ficha de observación para el docente
+7. Sugerencias para trabajar con familias
+
+TONO: Cálido, práctico, sin tecnicismos innecesarios
+PROHIBIDO: Palabras decorativas sin sentido pedagógico
+HUMANIZACIÓN: Usa "los niños y niñas", agrega preguntas al docente entre paréntesis (¿Qué observas en este momento?)`},
+
+  // PRIMARIA 1-2
+  {id:3, nombre:"Cuento Pedagógico (1ro-2do Primaria)", nivel:"primaria", cats:["primaria","creativo"],
+   desc:"Cuento corto con valores, personajes locales y vocabulario adecuado para 6-8 años.",
+   texto:`Eres un escritor de cuentos infantiles con enfoque pedagógico. Escribe un cuento para niños de 1ro o 2do de primaria (6-8 años) sobre: [TEMA/VALOR].
+
+ESTRUCTURA:
+- Inicio: Presenta al personaje principal con mucho cariño (máximo 3 oraciones)
+- Problema: Algo que el personaje no sabe hacer o necesita aprender
+- Desarrollo: 3 momentos con diálogos cortos y expresivos
+- Solución: El personaje aprende algo importante
+- Final: Pregunta o moraleja para los niños
+
+REGLAS DE ESCRITURA:
+- Frases CORTAS. Punto. Nueva idea.
+- Usa nombres de la cultura local
+- Incluye 2 onomatopeyas o expresiones de emoción (¡Ay!, ¡Qué bueno!, ¡Uf!)
+- Diálogos simples entre personajes
+- Una pregunta al lector a mitad del cuento
+- Al final: actividad sencilla relacionada al cuento
+
+PROHIBIDO: Palabras difíciles sin explicar, frases largas y complicadas
+CONTEXTO: [PAÍS/REGIÓN]`},
+
+  {id:4, nombre:"Evaluación 1ro-2do Primaria", nivel:"primaria", cats:["primaria","evaluacion"],
+   desc:"Ficha de evaluación con imágenes descritas, actividades lúdicas y escala simple.",
+   texto:`Crea una ficha de evaluación para alumnos de [1ro/2do] de primaria (6-8 años) sobre: [TEMA/MATERIA].
+
+COMPONENTES:
+1. Encabezado: Nombre, fecha, grado (con dibujito de estrella para decorar)
+2. Instrucciones MUY simples ("Colorea", "Une con una línea", "Encierra la respuesta correcta")
+3. Actividades (mínimo 4 tipos diferentes):
+   - Actividad de imagen (describe la imagen que debe incluirse)
+   - Unir con flechas
+   - Completar oraciones cortas
+   - Pregunta oral o de dibujo libre
+4. Escala de valoración: Carita feliz / Carita seria / Carita triste (no números)
+5. Espacio para comentario del docente
+
+TONO: Amigable, motivador ("¡Tú puedes hacerlo!")
+PROHIBIDO: Preguntas abstractas, vocabulario complejo`},
+
+  // PRIMARIA 3-4
+  {id:5, nombre:"Planificación de Clase (3ro-4to Primaria)", nivel:"primaria", cats:["primaria","planificacion"],
+   desc:"Plan de sesión detallado con estrategias activas, materiales y criterios de evaluación.",
+   texto:`Diseña una planificación de sesión de aprendizaje para [3ro/4to] de primaria sobre: [TEMA] en el área de [MATERIA].
+
+DATOS DE LA SESIÓN:
+- Área curricular: [MATERIA]
+- Grado: [GRADO]
+- Duración: [MINUTOS] minutos
+- Competencia: [especificar o dejar en blanco para que la IA proponga]
+
+ESTRUCTURA DE LA SESIÓN:
+1. INICIO (10-15 min)
+   - Activación de saberes previos (pregunta o dinámica)
+   - Conflicto cognitivo (pregunta sorpresa)
+   - Presentación del propósito
+
+2. DESARROLLO (25-30 min)
+   - Actividad central (con materiales accesibles)
+   - Trabajo individual y/o grupal
+   - Momentos de participación activa
+
+3. CIERRE (10 min)
+   - Metacognición (3 preguntas: ¿Qué aprendí?, ¿Cómo lo aprendí?, ¿Para qué me sirve?)
+   - Tarea opcional
+
+MATERIALES: Menciona materiales de bajo costo o que se pueden hacer en casa
+EVALUACIÓN: Rúbrica de 3 criterios con indicadores observables
+HUMANIZACIÓN: Agrega notas al margen para el docente entre paréntesis`},
+
+  {id:6, nombre:"Poesía (3ro-4to Primaria)", nivel:"primaria", cats:["primaria","creativo"],
+   desc:"Poema con rima, lenguaje local y emoción genuina para niños de 8-10 años.",
+   texto:`Escribe una poesía para alumnos de [3ro/4to] de primaria (8-10 años) sobre: [TEMA].
+
+CARACTERÍSTICAS:
+- 3 estrofas de 4 versos cada una (cuartetos)
+- Rima consonante o asonante (natural, no forzada)
+- Lenguaje sencillo pero con imágenes visuales fuertes
+- Incluye al menos 1 referencia a la naturaleza o paisaje local
+- Un verso que genere emoción genuina (nostalgia, alegría, asombro)
+- La última estrofa cierra con una reflexión para el niño
+
+PROHIBIDO: Rimas vacías o sin sentido solo por rimar
+TONO: Curioso, como si el poema "descubriera" algo junto al niño
+CONTEXTO: [PAÍS/REGIÓN]
+
+Después del poema incluye:
+- Actividad de comprensión (3 preguntas)
+- Propuesta para que el niño cree su propio verso`},
+
+  // PRIMARIA 5-6
+  {id:7, nombre:"Monografía Guiada (5to-6to Primaria)", nivel:"primaria", cats:["primaria","planificacion"],
+   desc:"Estructura completa de monografía con instrucciones paso a paso para estudiantes de 10-12 años.",
+   texto:`Eres un docente de 5to/6to de primaria. Crea una guía completa para que tus alumnos (10-12 años) realicen su primera monografía sobre: [TEMA].
+
+LA GUÍA DEBE INCLUIR:
+1. ¿Qué es una monografía? (explicado como si fuera una "investigación de detective")
+2. Partes de la monografía (con ejemplos reales del tema)
+   - Portada (modelo para completar)
+   - Índice
+   - Introducción
+   - Desarrollo (mínimo 3 subtemas)
+   - Conclusiones
+   - Bibliografía (cómo citar en lenguaje simple)
+3. Consejos para buscar información (fuentes confiables vs. no confiables)
+4. Errores comunes y cómo evitarlos
+5. Rúbrica de evaluación (en lenguaje que el alumno entienda)
+
+TONO: "Investigador curioso". Usa preguntas: "¿Sabías que...?", "¿Te preguntaste alguna vez...?"
+EJEMPLOS: Usa referencias locales y cotidianas
+HUMANIZACIÓN: Variedad de frases cortas y largas, sin sonar a robot`},
+
+  {id:8, nombre:"Canción Folklórica Escolar", nivel:"primaria", cats:["primaria","creativo"],
+   desc:"Canción con ritmo folklórico local, identidad cultural y letra pedagógica.",
+   texto:`Crea una canción folklórica educativa para alumnos de primaria sobre: [TEMA/FESTIVIDAD/REGIÓN].
+
+ESTILO MUSICAL: [GÉNERO: huayno, marinera, cumbia, polka, etc.]
+
+ESTRUCTURA:
+- Introducción (2 versos que ubiquen el lugar o la historia)
+- Estrofa 1: Presenta el tema con imágenes vívidas
+- Coro: Pegajoso, repetible, máximo 4 versos, con el mensaje central
+- Estrofa 2: Profundiza o agrega un detalle emocional
+- Coro (repetición)
+- Puente o coda: Cierre emotivo o llamado a la acción
+
+REQUISITOS:
+- Lenguaje natural, como habla real la gente de la región
+- Al menos 1 palabra o expresión en idioma local si aplica (quechua, aymara, etc.) con su traducción
+- Ritmo marcado (indica el compás sugerido)
+- Referencia a elementos naturales: montañas, ríos, flores, animales locales
+- Sin clichés turísticos vacíos
+
+CONTEXTO: [REGIÓN/PAÍS]
+NIVEL: Apto para ser cantado por niños de 8-12 años`},
+
+  // SECUNDARIA
+  {id:9, nombre:"Ensayo Académico (Secundaria)", nivel:"secundaria", cats:["secundaria","planificacion"],
+   desc:"Ensayo argumentativo con estructura formal, citas y lenguaje académico apropiado.",
+   texto:`Escribe un ensayo académico de nivel secundaria (15-17 años) sobre: [TEMA], en el área de [MATERIA].
+
+ESTRUCTURA FORMAL:
+1. Introducción (10% del total)
+   - Gancho inicial (dato sorprendente, pregunta, cita breve)
+   - Contextualización del tema
+   - Tesis clara (posición que se va a defender)
+   
+2. Desarrollo (75% del total)
+   - Argumento 1: con evidencia y ejemplo concreto
+   - Argumento 2: con contraargumento y refutación
+   - Argumento 3: el más sólido (climax argumentativo)
+   
+3. Conclusión (15%)
+   - Síntesis (no repetición) de los argumentos
+   - Reafirmación de la tesis
+   - Reflexión final o proyección
+
+REQUISITOS DE ESTILO:
+- Lenguaje formal pero fluido (no robótico)
+- Conectores variados: "Para empezar", "Sin embargo", "Lo que resulta interesante es", "Dicho esto"
+- Al menos 2 citas de fuentes (ficticias pero verosímiles si no hay reales)
+- PROHIBIDO: "en conclusión" (usar alternativas), "es fundamental", "a lo largo de la historia"
+- Incluir al menos 1 pregunta retórica
+- Mezclar párrafos cortos con párrafos más elaborados
+
+EXTENSIÓN: [PÁGINAS] páginas aproximadamente
+HUMANIZACIÓN: El ensayo debe sonar como escrito por un estudiante inteligente y reflexivo, no como IA`},
+
+  {id:10, nombre:"Evaluación Secundaria con Rúbrica", nivel:"secundaria", cats:["secundaria","evaluacion"],
+   desc:"Examen completo con preguntas por niveles cognitivos + rúbrica detallada para el docente.",
+   texto:`Crea una evaluación completa para [GRADO] de secundaria en [MATERIA] sobre: [TEMA/UNIDAD].
+
+PARTE I — PARA EL ALUMNO:
+
+Sección A: Conocimiento y comprensión (20 pts)
+- 5 preguntas de opción múltiple (4 opciones cada una)
+- 5 preguntas de verdadero/falso con justificación (1 línea)
+
+Sección B: Aplicación y análisis (40 pts)
+- 2 problemas o casos para resolver
+- 1 pregunta de interpretación de gráfico/texto
+
+Sección C: Síntesis y evaluación crítica (40 pts)
+- 1 pregunta de desarrollo (respuesta de 15-20 líneas)
+- Indicadores de la respuesta esperada (solo para el docente)
+
+PARTE II — PARA EL DOCENTE:
+- Respuestas clave de Sección A
+- Rúbrica de Sección C (4 niveles: Excelente / Bueno / En proceso / Inicio)
+- Criterios: Dominio del contenido, Organización, Argumentación, Uso de vocabulario
+
+TONO PARA EL ALUMNO: Claro, sin ambigüedades, motivador
+INSTRUCCIONES: Redactar con variedad de verbos cognitivos (identifica, analiza, compara, evalúa)`},
+
+  {id:11, nombre:"Dosier Secundaria (Unidad Completa)", nivel:"secundaria", cats:["secundaria","planificacion"],
+   desc:"Dossier de unidad didáctica con objetivos, contenidos, recursos y evaluaciones para secundaria.",
+   texto:`Elabora un dossier didáctico completo para [GRADO] de secundaria en [MATERIA] sobre la unidad: [NOMBRE DE LA UNIDAD].
+
+ÍNDICE DEL DOSSIER:
+1. Presentación de la unidad (½ página, tono motivador)
+2. Competencias y capacidades (currículo nacional)
+3. Mapa conceptual de contenidos
+4. Cronograma de sesiones (tabla: sesión / contenido / actividad / recurso / evaluación)
+5. Desarrollo de contenidos
+   - Contenido teórico con ejemplos (usa subtítulos claros)
+   - Actividades de aplicación (mínimo 2 por subtema)
+   - Lecturas complementarias (fragmentos o fichas)
+6. Recursos didácticos sugeridos (digitales y físicos)
+7. Evaluaciones:
+   - Evaluación de entrada (diagnóstica)
+   - Evaluaciones formativas (1 por semana)
+   - Evaluación sumativa (examen final)
+8. Bibliografía y webgrafía
+
+HUMANIZACIÓN: El dossier no debe sonar a documento institucional frío. Incluye notas al margen del tipo "(Aquí puedes abrir un debate...", "Los alumnos suelen confundir esto con...")`},
+
+  // UNIVERSIDAD
+  {id:12, nombre:"Tesis / Proyecto de Investigación", nivel:"universidad", cats:["universidad","investigacion"],
+   desc:"Estructura completa de tesis con todos los capítulos, normas APA y lenguaje científico.",
+   texto:`Eres un asesor metodológico de investigación universitaria. Desarrolla la estructura completa de una tesis/proyecto de investigación sobre: [TEMA], en el área de [CARRERA/DISCIPLINA].
+
+ESTRUCTURA COMPLETA:
+
+CAPÍTULO I — PLANTEAMIENTO DEL PROBLEMA
+1.1 Descripción de la realidad problemática (contexto global → nacional → local)
+1.2 Formulación del problema (pregunta general + específicas)
+1.3 Justificación (teórica, práctica, metodológica)
+1.4 Objetivos (general + específicos, con verbos en infinitivo)
+1.5 Hipótesis (si aplica según el tipo de investigación)
+1.6 Variables e indicadores (tabla operacionalización)
+
+CAPÍTULO II — MARCO TEÓRICO
+2.1 Antecedentes (internacionales y nacionales — 3 cada uno)
+2.2 Bases teóricas (mínimo 4 teorías o autores referentes)
+2.3 Marco conceptual (glosario de 10 términos clave con definición propia)
+
+CAPÍTULO III — METODOLOGÍA
+3.1 Tipo y diseño de investigación
+3.2 Población y muestra
+3.3 Técnicas e instrumentos
+3.4 Procesamiento de datos
+
+CAPÍTULO IV — RESULTADOS Y DISCUSIÓN (estructura)
+CAPÍTULO V — CONCLUSIONES Y RECOMENDACIONES
+
+REFERENCIAS BIBLIOGRÁFICAS (formato APA 7ma edición)
+ANEXOS (lista de posibles anexos)
+
+NORMAS: APA 7ma edición
+LENGUAJE: Académico, impersonal, preciso. PROHIBIDO: lenguaje coloquial, "en conclusión", "es importante mencionar"`},
+
+  {id:13, nombre:"Abstract / Resumen Científico", nivel:"universidad", cats:["universidad","investigacion"],
+   desc:"Abstract estructurado en español e inglés con todos los elementos del artículo científico.",
+   texto:`Redacta un abstract/resumen científico en español e inglés para una investigación sobre: [TEMA].
+
+DATOS:
+- Tipo de estudio: [descriptivo/correlacional/experimental/etc.]
+- Muestra: [tamaño y características]
+- Instrumento: [encuesta/entrevista/experimento/etc.]
+- Resultados principales: [datos o hallazgos clave]
+
+ESTRUCTURA DEL ABSTRACT (150-250 palabras):
+1. Objetivo: Enunciado claro del propósito
+2. Metodología: Diseño, muestra, instrumento
+3. Resultados: Principales hallazgos con datos
+4. Conclusión: Implicaciones o aporte
+
+EN ESPAÑOL:
+[Generar abstract en español]
+
+IN ENGLISH:
+[Generate abstract in English]
+
+PALABRAS CLAVE (5): en español e inglés
+
+NORMAS: Revistas científicas indexadas (SCOPUS, SciELO)
+LENGUAJE: Preciso, sin ambigüedades, voz activa preferente
+PROHIBIDO: Opiniones sin sustento, afirmaciones sin datos`},
+
+  // IMÁGENES
+  {id:14, nombre:"Prompt Imagen Ilustrada Educativa", nivel:"visual", cats:["visual","primaria","secundaria"],
+   desc:"Prompt detallado para generadores de imágenes (Midjourney, DALL-E, Firefly) con estilo ilustrado.",
+   texto:`PROMPT PARA GENERADOR DE IMÁGENES — ESTILO ILUSTRADO EDUCATIVO
+
+DESCRIPCIÓN DE LA IMAGEN: [Describe qué debe mostrar la imagen]
+NIVEL EDUCATIVO: [Inicial / Primaria / Secundaria]
+MATERIA: [Área del conocimiento]
+TEMA: [Tema específico]
+
+PROMPT PARA MIDJOURNEY / DALL-E / ADOBE FIREFLY:
+
+"[DESCRIPCIÓN DETALLADA DE LA ESCENA]: Educational illustration for [LEVEL] students showing [THEME AND CONTENT]. Style: colorful flat illustration, clean lines, friendly characters, bright and warm colors, simple background. The illustration shows [LIST OF VISUAL ELEMENTS TO INCLUDE]. Include labels or text in Spanish. Digital art style, educational textbook illustration, vector art, high detail, 4K resolution. Suitable for children, culturally inclusive, diverse characters. --ar 16:9 --v 6"
+
+VARIACIONES DE ESTILO:
+- Para inicial: "children's book illustration, pastel colors, round shapes, cute characters"
+- Para primaria: "educational poster style, bold colors, clear composition"
+- Para secundaria: "infographic illustration, modern flat design, data visualization"
+
+NOTA: Reemplaza los corchetes con el contenido específico antes de usar en el generador.`},
+
+  {id:15, nombre:"Prompt Imagen Realista Educativa", nivel:"visual", cats:["visual"],
+   desc:"Prompt para imágenes fotorrealistas de escenarios educativos y científicos.",
+   texto:`PROMPT PARA IMAGEN REALISTA / FOTOGRÁFICA EDUCATIVA
+
+USO: Para material educativo que requiere representaciones realistas (ciencias, geografía, historia)
+
+PROMPT BASE PARA DALL-E 3 / MIDJOURNEY:
+"Photorealistic educational image of [SUBJECT/SCENE]. High-resolution photograph style, natural lighting, clear details, educational context. Shows [SPECIFIC ELEMENTS]. Shot with [wide-angle/close-up/aerial] perspective. Colors: natural and vibrant. No text overlays. Suitable for educational materials. Professional quality, 8K resolution. --ar 3:2 --style raw --v 6"
+
+PARA HISTORIA/PATRIMONIO:
+"Historical accurate recreation of [EVENT/PLACE/ERA]. Period-accurate details, cinematic lighting, documentary photography style, cultural authenticity..."
+
+PARA CIENCIAS/NATURALEZA:
+"Scientific photograph of [ORGANISM/PHENOMENON]. Macro photography, extreme detail, white background option, labeled diagram style possible..."
+
+PARA GEOGRAFÍA:
+"Aerial/satellite view of [LOCATION], realistic topography, natural colors, educational map overlay possible..."
+
+RECOMENDACIÓN: Usa Adobe Firefly o DALL-E 3 para cumplimiento de derechos. Evita Midjourney para personajes reales identificables.`},
+
+  {id:16, nombre:"Guión Video Educativo", nivel:"secundaria", cats:["secundaria","universidad","visual"],
+   desc:"Guión completo para video educativo con locución, tiempos, gráficos y texto en pantalla.",
+   texto:`Crea un guión completo para un video educativo de [DURACIÓN] minutos sobre: [TEMA], dirigido a [NIVEL EDUCATIVO].
+
+FORMATO DEL GUIÓN:
+
+DATOS TÉCNICOS:
+- Duración estimada: [MINUTOS] min
+- Formato: Explicativo / Documental / Animado / Screencast
+- Plataforma destino: YouTube / Aula / Presentación
+
+═══════════════════════════════
+GUIÓN TÉCNICO — VISUAL / AUDIO
+═══════════════════════════════
+
+[00:00-00:30] APERTURA
+VISUAL: [Describe qué se ve en pantalla]
+LOCUCIÓN: "[Texto exacto que dice el narrador]"
+TEXTO EN PANTALLA: [Subtítulos o títulos clave]
+MÚSICA: [Tipo de música de fondo sugerida]
+
+[00:30-02:00] INTRODUCCIÓN DEL TEMA
+VISUAL: [Animación / imagen / video de fondo]
+LOCUCIÓN: "..."
+GRÁFICO: [Describe infografía o diagrama]
+
+[02:00-XX:XX] DESARROLLO (dividir por subtemas)
+...
+
+[XX:XX-FIN] CIERRE Y LLAMADA A LA ACCIÓN
+VISUAL: [Pantalla final con links o recursos]
+LOCUCIÓN: "..."
+
+NOTAS DE PRODUCCIÓN:
+- Recursos de imagen sugeridos (gratuitos y con licencia)
+- Herramientas recomendadas: Canva, CapCut, DaVinci Resolve
+- Tiempo de producción estimado`},
+
+  // INVESTIGACIÓN
+  {id:17, nombre:"Marco Teórico Científico", nivel:"investigacion", cats:["investigacion","universidad"],
+   desc:"Marco teórico completo con antecedentes, bases teóricas y operacionalización de variables.",
+   texto:`Desarrolla un marco teórico completo para una investigación sobre: [TEMA], en el área de [DISCIPLINA].
+
+SECCIÓN 2.1 — ANTECEDENTES DE LA INVESTIGACIÓN
+
+Antecedentes Internacionales (3 estudios):
+Para cada estudio incluir:
+- Autor(es), año, país
+- Título de la investigación
+- Objetivo del estudio
+- Metodología empleada
+- Resultados principales
+- Relación con la presente investigación
+
+Antecedentes Nacionales (3 estudios):
+[Mismo formato]
+
+SECCIÓN 2.2 — BASES TEÓRICAS
+
+Variable Independiente: [VARIABLE 1]
+- Definición conceptual (3-4 autores con sus perspectivas)
+- Dimensiones o componentes
+- Indicadores medibles
+- Teoría que la sustenta
+
+Variable Dependiente: [VARIABLE 2]
+[Mismo desarrollo]
+
+SECCIÓN 2.3 — MARCO CONCEPTUAL
+10 términos clave con definición propia (no copiar textualmente):
+1. [Término]: [Definición en 2-3 líneas con autor]
+...
+
+FORMATO: APA 7ma edición para todas las citas
+INSTRUCCIÓN: Las citas deben ser coherentes y académicamente sólidas. Si no tienes los autores exactos, usa el formato [Apellido, año] como placeholder`},
+
+  {id:18, nombre:"Informe Académico Universitario", nivel:"universidad", cats:["universidad"],
+   desc:"Informe formal con estructura académica, análisis crítico y recomendaciones.",
+   texto:`Redacta un informe académico universitario sobre: [TEMA/CASO/PRÁCTICA], para la asignatura de [MATERIA].
+
+ESTRUCTURA DEL INFORME:
+
+PORTADA (datos para completar)
+
+1. INTRODUCCIÓN
+   - Presentación del tema y su relevancia actual
+   - Objetivo del informe
+   - Alcance y limitaciones
+   - Metodología utilizada para recopilar información
+
+2. DESARROLLO
+   2.1 Contextualización y antecedentes
+   2.2 Análisis del tema/caso/práctica
+       - Descripción objetiva
+       - Análisis crítico (fortalezas, debilidades, oportunidades, amenazas si aplica)
+       - Contraste con la teoría revisada
+   2.3 Resultados o hallazgos
+
+3. DISCUSIÓN
+   - Interpretación de los resultados
+   - Comparación con la literatura existente
+   - Implicaciones teóricas y prácticas
+
+4. CONCLUSIONES (numeradas, específicas, sin repetir el desarrollo)
+
+5. RECOMENDACIONES (accionables y concretas)
+
+6. REFERENCIAS BIBLIOGRÁFICAS (APA 7)
+
+7. ANEXOS (si aplica)
+
+LENGUAJE: Formal, impersonal, con vocabulario técnico del área
+EXTENSIÓN: [PÁGINAS]
+HUMANIZACIÓN: El informe debe tener fluidez natural, con transiciones bien construidas. No usar conectores predecibles como "en primer lugar... en segundo lugar... finalmente"`},
+
+  {id:19, nombre:"Presentación Diapositivas (Secundaria/Universidad)", nivel:"secundaria", cats:["secundaria","universidad","visual"],
+   desc:"Guión completo de presentación con estructura de diapositivas, contenido y notas del presentador.",
+   texto:`Crea el contenido completo para una presentación en diapositivas sobre: [TEMA], para [NIVEL] en [MATERIA].
+
+DATOS DE LA PRESENTACIÓN:
+- Audiencia: [alumnos / docentes / panel evaluador]
+- Duración: [MINUTOS] minutos
+- Número de diapositivas: [CANTIDAD]
+- Herramienta: PowerPoint / Google Slides / Canva / Prezi
+
+════════════════════════════
+ESTRUCTURA DE DIAPOSITIVAS
+════════════════════════════
+
+DIAPOSITIVA 1 — PORTADA
+Título principal: [Propuesta de título impactante]
+Subtítulo: [Información complementaria]
+Elemento visual sugerido: [tipo de imagen/gráfico]
+Nota del presentador: [Lo que debe decir al iniciar]
+
+DIAPOSITIVA 2 — AGENDA / ÍNDICE
+Contenido: Lista de secciones
+Visual: Íconos representativos
+
+DIAPOSITIVAS 3-N — DESARROLLO
+Para cada diapositiva:
+- TÍTULO de la diapositiva
+- CONTENIDO (máx. 5 puntos o 1 idea central)
+- ELEMENTO VISUAL sugerido (foto, gráfico, diagrama, tabla)
+- NOTA DEL PRESENTADOR (2-3 líneas de lo que debe decir)
+- TRANSICIÓN sugerida
+
+ÚLTIMA DIAPOSITIVA — CIERRE
+Mensaje final + contacto + referencias
+
+REGLAS DE DISEÑO:
+- Máximo 20 palabras por diapositiva (regla de Guy Kawasaki)
+- 1 idea central por diapositiva
+- Paleta de colores sugerida: [proponer 3 colores complementarios]
+- Tipografía: título grande + cuerpo legible`},
+
+  {id:20, nombre:"Rezo / Oración Escolar", nivel:"primaria", cats:["primaria","creativo"],
+   desc:"Oración o rezo escolar con tono solemne, cálido y lenguaje accesible para niños o jóvenes.",
+   texto:`Redacta una oración / rezo para ser recitado en [momento: entrada, salida, acto cívico, inicio de clases] en una institución educativa de [NIVEL: inicial / primaria / secundaria].
+
+TEMA O INTENCIÓN: [gratitud, inicio de año, exámenes, paz, etc.]
+TRADICIÓN RELIGIOSA: [católica / cristiana / ecuménica / interreligiosa / laica-espiritual]
+
+CARACTERÍSTICAS:
+- Tono: solemne pero cálido, nunca frío ni mecánico
+- Lenguaje: accesible para [EDAD] años
+- Extensión: máximo 10-12 líneas
+- Estructura: invocación → acción de gracias → petición → compromiso → cierre
+- Incluir referencias al aprendizaje, la comunidad y los valores
+
+PARA INICIAL/PRIMARIA BAJA:
+- Frases muy cortas
+- Lenguaje familiar ("Diosito", "gracias porque...")
+- Rima suave si es posible
+
+PARA SECUNDARIA:
+- Lenguaje más reflexivo
+- Puede incluir una metáfora o imagen poética
+- Sin infantilismo
+
+PROHIBIDO: Fórmulas religiosas repetitivas sin significado, lenguaje excluyente
+NOTA: El rezo debe poder adaptarse para ser leído, cantado o recitado en coro`},
+];
+
+// ═══════════════════════════════════════════════
+// GENERADOR DE PROMPTS
+// ═══════════════════════════════════════════════
+const NIVEL_LABELS = {
+  inicial_1_2: "Inicial (1-2 años)", inicial_3_5: "Inicial (3-5 años)",
+  primaria_1_2: "Primaria 1ro-2do", primaria_3_4: "Primaria 3ro-4to",
+  primaria_5_6: "Primaria 5to-6to", secundaria_1_2: "Secundaria 1ro-2do",
+  secundaria_3_5: "Secundaria 3ro-5to", universitario: "Universitario",
+  posgrado: "Posgrado", investigacion: "Investigación Científica"
+};
+
+function generarPrompt() {
+  const tipo = document.getElementById('tipoTrabajo').value;
+  const nivel = document.getElementById('nivelEdu').value;
+  const area = document.getElementById('areaMateria').value;
+  const tema = document.getElementById('temaEsp').value || '[Especificar tema]';
+  const ext = document.getElementById('extension').value;
+  const tono = document.getElementById('tonoTexto').value;
+  const ctx = document.getElementById('contexto').value;
+  const extra = document.getElementById('instrAdicional').value;
+
+  if (!tipo || !nivel) {
+    document.getElementById('promptOutput').textContent = '⚠ Por favor selecciona al menos el Tipo de Trabajo y el Nivel Educativo.';
+    return;
+  }
+
+  const tipoLabel = document.getElementById('tipoTrabajo').options[document.getElementById('tipoTrabajo').selectedIndex].text;
+  const nivelLabel = NIVEL_LABELS[nivel] || nivel;
+  const extMap = { corto:'1-2 páginas', medio:'3-5 páginas', largo:'6-10 páginas', completo:'sin límite de extensión' };
+  const tonoMap = { pedagogico:'pedagógico y didáctico', narrativo:'narrativo y cuentístico', academico:'académico y formal', cientifico:'científico y técnico', ludico:'lúdico y divertido', poetico:'poético y literario', reflexivo:'reflexivo y filosófico', humanizado:'humanizado (anti-IA)' };
+
+  const levelInstructions = getLevelInstructions(nivel);
+  const typeInstructions = getTypeInstructions(tipo);
+
+  const prompt = `═══════════════════════════════════════════════════════
+PROMPT PROFESIONAL — GÉNESIS EDUCATIVO
+═══════════════════════════════════════════════════════
+TIPO DE TRABAJO: ${tipoLabel}
+NIVEL EDUCATIVO: ${nivelLabel}
+ÁREA/MATERIA: ${area || 'Sin especificar'}
+TEMA: ${tema}
+EXTENSIÓN: ${extMap[ext]}
+TONO: ${tonoMap[tono]}
+${ctx ? 'CONTEXTO CULTURAL: ' + ctx : ''}
+═══════════════════════════════════════════════════════
+
+ROL: Eres un especialista en educación con amplia experiencia en ${nivelLabel}. Tu escritura es natural, fluida y humanizada.
+
+INSTRUCCIÓN PRINCIPAL:
+Crea un(a) ${tipoLabel} sobre "${tema}" para el nivel ${nivelLabel}${area ? ' en el área de ' + area : ''}. El trabajo debe tener una extensión de ${extMap[ext]} con tono ${tonoMap[tono]}.
+
+${levelInstructions}
+
+${typeInstructions}
+
+REGLAS DE HUMANIZACIÓN OBLIGATORIAS:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. VARIABILIDAD: Alterna frases cortas con párrafos más elaborados. Rompe el ritmo uniforme.
+2. PALABRAS PROHIBIDAS (NO USAR):
+   ✗ "en el vasto mundo"  ✗ "es fundamental"  ✗ "crucial"
+   ✗ "en conclusión"  ✗ "explorar"  ✗ "sumergirse"
+   ✗ "navegar"  ✗ "a lo largo de la historia"  ✗ "en primer lugar... en segundo lugar... finalmente"
+   ✗ "sin lugar a dudas"  ✗ "cabe destacar"
+3. SUSTITUTOS NATURALES: Usa "Para empezar", "fíjense bien", "lo que importa es", "imagínense", "entonces", "¿sabías que...?"
+4. TOQUE HUMANO: Incluye al menos 1 pregunta directa al lector, 1 par de guiones o paréntesis con aclaración, y puntos suspensivos donde corresponda...
+5. CONECTORES VARIADOS: No repitas el mismo conector dos veces seguidas.
+${ctx ? '6. CONTEXTO LOCAL: Integra referencias a ' + ctx + ' en ejemplos, personajes y situaciones.' : ''}
+
+${extra ? 'INSTRUCCIONES ADICIONALES:\n' + extra + '\n' : ''}
+ENTREGA FINAL:
+━━━━━━━━━━━━━
+Al terminar el trabajo, añade una sección breve llamada "NOTAS PARA EL DOCENTE" con 2-3 sugerencias de uso o adaptación.
+
+═══════════════════════════════════════════════════════
+Generado por GÉNESIS EDUCATIVO — Sistema de Prompts Pro
+Autor: Prof. Jhonny Chipana Choque
+═══════════════════════════════════════════════════════`;
+
+  document.getElementById('promptOutput').textContent = prompt;
+}
+
+function getLevelInstructions(nivel) {
+  const map = {
+    inicial_1_2: `INSTRUCCIONES DE NIVEL — INICIAL (1-2 años):
+• Frases muy cortas (máximo 3-4 palabras)
+• Lenguaje afectivo: "los bebés", "los más pequeños"
+• Onomatopeyas y sonidos: ¡bum!, ¡splash!, ¡guau!
+• Temas: cuerpo, familia, colores, objetos cotidianos
+• Sin conceptos abstractos`,
+
+    inicial_3_5: `INSTRUCCIONES DE NIVEL — INICIAL (3-5 años):
+• Frases cortas y directas
+• Lenguaje cariñoso: "amiguitos", "pequeños exploradores"
+• Incluye canciones, rimas o movimientos si aplica
+• Contexto: familia, naturaleza, animales conocidos
+• El niño siempre debe ser protagonista activo`,
+
+    primaria_1_2: `INSTRUCCIONES DE NIVEL — PRIMARIA 1ro-2do (6-8 años):
+• Frases simples con vocabulario cotidiano
+• Explicar cada término nuevo con un ejemplo
+• Usar comparaciones con objetos del entorno del niño
+• Incluir actividades visuales o de movimiento
+• Diálogos expresivos y personajes cercanos`,
+
+    primaria_3_4: `INSTRUCCIONES DE NIVEL — PRIMARIA 3ro-4to (8-10 años):
+• Tono curioso: "¿Sabías que...?", "¿Te preguntaste alguna vez...?"
+• Ejemplos locales: mercados, deportes, naturaleza del entorno
+• Lenguaje sencillo pero con vocabulario en expansión
+• Datos curiosos que generen asombro
+• Actividades de aplicación práctica`,
+
+    primaria_5_6: `INSTRUCCIONES DE NIVEL — PRIMARIA 5to-6to (10-12 años):
+• Tono de "investigador" o "científico joven"
+• Datos históricos y estadísticas simples
+• Lógica y relaciones causa-efecto
+• Palabras técnicas siempre explicadas con ejemplos reales
+• Promover el pensamiento crítico con preguntas abiertas`,
+
+    secundaria_1_2: `INSTRUCCIONES DE NIVEL — SECUNDARIA 1ro-2do (12-14 años):
+• Lenguaje más elaborado, variado y reflexivo
+• Incluir referencias culturales que conozcan (tecnología, cultura joven)
+• Conectar el tema con su vida cotidiana y entorno social
+• Promover análisis y opinión fundamentada
+• Evitar ser condescendiente`,
+
+    secundaria_3_5: `INSTRUCCIONES DE NIVEL — SECUNDARIA 3ro-5to (15-17 años):
+• Lenguaje académico accesible
+• Argumentación con evidencias
+• Pensamiento crítico y análisis multicausal
+• Conexión con problemáticas actuales y globales
+• Uso correcto de vocabulario disciplinar`,
+
+    universitario: `INSTRUCCIONES DE NIVEL — UNIVERSITARIO:
+• Lenguaje académico formal, impersonal en partes técnicas
+• Citas y referencias en formato APA 7ma edición
+• Argumentación basada en evidencia y bibliografía
+• Estructura rigurosa con lógica interna consistente
+• Aportar perspectiva crítica y analítica`,
+
+    investigacion: `INSTRUCCIONES DE NIVEL — INVESTIGACIÓN CIENTÍFICA:
+• Lenguaje científico preciso e impersonal
+• Metodología explícita y replicable
+• Citas bibliográficas actualizadas (últimos 5-10 años preferente)
+• Resultados con datos cuantificables si aplica
+• Discusión que contraste con la literatura existente`
+  };
+  return map[nivel] || '';
+}
+
+function getTypeInstructions(tipo) {
+  const map = {
+    tesis: `ESTRUCTURA ESPECÍFICA — TESIS:
+Incluye: Portada, Índice, Resumen/Abstract, Capítulo I (Problema), Capítulo II (Marco Teórico), Capítulo III (Metodología), Capítulo IV (Resultados), Capítulo V (Conclusiones), Referencias APA, Anexos.`,
+    poesia: `ESTRUCTURA ESPECÍFICA — POESÍA:
+Mínimo 3 estrofas. Rima natural (no forzada). Incluye imagen sensorial fuerte. Añade actividad de comprensión al final.`,
+    cancion_escolar: `ESTRUCTURA ESPECÍFICA — CANCIÓN ESCOLAR:
+Incluye: estrofas, coro pegajoso, ritmo marcado. Añade notas para el docente sobre gestos o coreografía sugerida.`,
+    evaluacion: `ESTRUCTURA ESPECÍFICA — EVALUACIÓN:
+Incluir secciones por niveles cognitivos: conocimiento, comprensión, aplicación, análisis. Adjuntar clave de respuestas y rúbrica de evaluación.`,
+    planificacion_clase: `ESTRUCTURA ESPECÍFICA — PLAN DE CLASE:
+Incluir: datos informativos, competencia/objetivo, inicio (saberes previos), desarrollo (actividad central), cierre (metacognición), evaluación, materiales, tiempo por momento.`,
+    video_educativo: `ESTRUCTURA ESPECÍFICA — GUIÓN DE VIDEO:
+Formato de 2 columnas: VISUAL (qué se ve) y AUDIO (qué se escucha). Incluir marcas de tiempo, notas de producción y recursos sugeridos.`,
+    imagen_ilustrada: `ESTRUCTURA ESPECÍFICA — PROMPT DE IMAGEN:
+Proporcionar prompt en inglés optimizado para Midjourney/DALL-E. Incluir: descripción de escena, estilo artístico, paleta de colores, proporción, versión y parámetros técnicos.`,
+    presentacion: `ESTRUCTURA ESPECÍFICA — PRESENTACIÓN:
+Estructura diapositiva por diapositiva con: título, contenido máximo 20 palabras, elemento visual sugerido, nota del presentador. Incluir recomendaciones de diseño.`,
+  };
+  return map[tipo] || `ESTRUCTURA ESPECÍFICA — ${tipo.toUpperCase()}:\nDesarrolla el trabajo con una estructura clara, bien organizada y coherente con el nivel y la disciplina especificados.`;
+}
+
+// ═══════════════════════════════════════════════
+// UTILIDADES
+// ═══════════════════════════════════════════════
+function copiarPrompt() {
+  const text = document.getElementById('promptOutput').textContent;
+  if (text.includes('Configura los campos')) { showToast('⚠ Primero genera un prompt'); return; }
+  navigator.clipboard.writeText(text).then(() => showToast('✓ Copiado al portapapeles'));
+}
+
+function descargarPrompt() {
+  const text = document.getElementById('promptOutput').textContent;
+  if (text.includes('Configura los campos')) { showToast('⚠ Primero genera un prompt'); return; }
+  const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'prompt_educativo.txt'; a.click();
+}
+
+function descargarHTML() {
+  const html = document.documentElement.outerHTML;
+  const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'Genesis_Educativo_Completo.html'; a.click();
+}
+
+function limpiarBuilder() {
+  ['tipoTrabajo','nivelEdu','areaMateria','extension','tonoTexto'].forEach(id => document.getElementById(id).value = '');
+  ['temaEsp','contexto','instrAdicional'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('promptOutput').textContent = 'Configura los campos de la izquierda y presiona "Generar Prompt"...';
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ═══════════════════════════════════════════════
+// BIBLIOTECA
+// ═══════════════════════════════════════════════
+let currentFilter = 'todos';
+
+function renderBiblioteca(items) {
+  const c = document.getElementById('libraryContainer'); c.innerHTML = '';
+  if (!items.length) { c.innerHTML = '<p style="color:#888;padding:1rem;">No se encontraron prompts con esos criterios.</p>'; return; }
+  items.forEach(p => {
+    const div = document.createElement('div'); div.className = 'lib-item';
+    div.innerHTML = `
+      <div class="lib-item-head">
+        <div class="lib-name">${p.nombre}</div>
+        <div class="lib-level">${p.nivel}</div>
+      </div>
+      <div class="lib-text">${p.desc}</div>
+      <div class="lib-actions">
+        <button class="lib-btn lib-copy" onclick="copiarLib(${p.id})">📋 Copiar</button>
+        <button class="lib-btn lib-use" onclick="usarEnConstructor(${p.id})">⚙ Usar en Constructor</button>
+      </div>`;
+    c.appendChild(div);
+  });
+}
+
+function filtrarBiblioteca() {
+  const q = document.getElementById('searchLib').value.toLowerCase();
+  const items = PROMPTS.filter(p => {
+    const matchCat = currentFilter === 'todos' || p.cats.includes(currentFilter);
+    const matchQ = !q || p.nombre.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q) || p.nivel.toLowerCase().includes(q);
+    return matchCat && matchQ;
+  });
+  renderBiblioteca(items);
+}
+
+function filtrarPill(el, cat) {
+  document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active'); currentFilter = cat; filtrarBiblioteca();
+}
+
+function copiarLib(id) {
+  const p = PROMPTS.find(x => x.id === id);
+  navigator.clipboard.writeText(p.texto).then(() => showToast('✓ Prompt copiado'));
+}
+
+function usarEnConstructor(id) {
+  const p = PROMPTS.find(x => x.id === id);
+  document.getElementById('promptOutput').textContent = p.texto;
+  showSection_direct('builder');
+  showToast('✓ Cargado en Constructor');
+}
+
+function showSection_direct(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelector('[onclick="showSection(\'builder\')"]').classList.add('active');
+}
+
+// ═══════════════════════════════════════════════
+// ACCESO RÁPIDO
+// ═══════════════════════════════════════════════
+const QUICK_ITEMS = [
+  { nombre:"🎵 Canción Inicial", cat:"Inicial", desc:"Canción para 3-5 años con onomatopeyas y movimiento", id:1 },
+  { nombre:"📖 Cuento Primaria", cat:"Primaria", desc:"Cuento pedagógico para 1ro-2do con valores locales", id:3 },
+  { nombre:"✍ Ensayo Secundaria", cat:"Secundaria", desc:"Ensayo argumentativo formal para 15-17 años", id:9 },
+  { nombre:"🎓 Tesis Universidad", cat:"Universidad", desc:"Estructura completa de tesis con capítulos APA", id:12 },
+  { nombre:"📊 Evaluación Secundaria", cat:"Evaluación", desc:"Examen por niveles cognitivos con rúbrica", id:10 },
+  { nombre:"📋 Plan de Clase", cat:"Planificación", desc:"Sesión de aprendizaje con inicio, desarrollo y cierre", id:5 },
+  { nombre:"🖼 Imagen Ilustrada", cat:"Visual", desc:"Prompt para Midjourney/DALL-E estilo educativo", id:14 },
+  { nombre:"🎬 Guión Video", cat:"Visual", desc:"Guión técnico para video educativo con tiempos", id:16 },
+  { nombre:"📜 Rezo Escolar", cat:"Creativo", desc:"Oración escolar cálida para cualquier nivel", id:20 },
+  { nombre:"🔬 Marco Teórico", cat:"Investigación", desc:"Marco teórico con antecedentes y bases teóricas", id:17 },
+  { nombre:"🌿 Canción Folklórica", cat:"Creativo", desc:"Canción con identidad cultural local (huayno, marinera...)", id:8 },
+  { nombre:"📑 Dosier Secundaria", cat:"Planificación", desc:"Dossier completo de unidad didáctica para secundaria", id:11 },
+];
+
+function renderQuick() {
+  const g = document.getElementById('quickGrid');
+  QUICK_ITEMS.forEach(item => {
+    const div = document.createElement('div'); div.className = 'prompt-card';
+    div.onclick = () => usarEnConstructor(item.id);
+    div.innerHTML = `
+      <div class="card-cat">${item.cat}</div>
+      <div class="card-title">${item.nombre}</div>
+      <div class="card-desc">${item.desc}</div>
+      <div class="card-arrow">→</div>`;
+    g.appendChild(div);
+  });
+}
+
+// INIT
+renderBiblioteca(PROMPTS);
+renderQuick();
+</script>
+</body>
+</html>
